@@ -61,10 +61,15 @@ ALLOWED_ROOMS=
 
 ## B. 집 PC (macOS / 리눅스)
 
+리눅스는 `/opt/kakaobot`에 설치합니다. (macOS는 원하는 폴더에 받고 아래 경로만 바꿔 읽으세요.)
+
 ```bash
-git clone https://github.com/youngjunjung/kakaobot.git
-cd kakaobot/server
+sudo mkdir -p /opt/kakaobot
+sudo chown "$USER:$USER" /opt/kakaobot
+git clone https://github.com/youngjunjung/kakaobot.git /opt/kakaobot
+cd /opt/kakaobot/server
 cp .env.example .env      # BOT_SHARED_SECRET 채우기
+chmod 600 .env
 ./run.sh                  # 처음엔 가상환경 생성·패키지 설치
 ```
 
@@ -74,7 +79,7 @@ cp .env.example .env      # BOT_SHARED_SECRET 채우기
 
 ### 리눅스 자동 실행 (systemd)
 
-`/etc/systemd/system/kakaobot.service` (경로와 사용자 이름은 본인 환경에 맞게):
+`/etc/systemd/system/kakaobot.service` (`사용자이름`은 `/opt/kakaobot`의 소유자, 즉 위에서 설치한 계정):
 
 ```ini
 [Unit]
@@ -84,8 +89,8 @@ Wants=network-online.target
 
 [Service]
 User=사용자이름
-WorkingDirectory=/home/사용자이름/kakaobot/server
-ExecStart=/home/사용자이름/kakaobot/server/run.sh
+WorkingDirectory=/opt/kakaobot/server
+ExecStart=/opt/kakaobot/server/run.sh
 Restart=always
 RestartSec=5
 
@@ -139,13 +144,17 @@ sudo systemctl is-enabled docker   # enabled 이면 부팅 시 Docker 자동 시
 
 ### D-2. 코드 받기와 설정
 
+설치 경로는 `/opt/kakaobot`입니다. `/opt`는 root 소유라 폴더를 만든 뒤 본인 계정에 소유권을 줍니다. 이후 명령은 모두 `/opt/kakaobot`에서 실행합니다.
+
 ```bash
-git clone https://github.com/youngjunjung/kakaobot.git
-cd kakaobot
+sudo mkdir -p /opt/kakaobot
+sudo chown "$USER:$USER" /opt/kakaobot
+git clone https://github.com/youngjunjung/kakaobot.git /opt/kakaobot
+cd /opt/kakaobot
 ```
 
 > 저장소가 비공개(private)라면 `git clone` 때 GitHub 로그인이 필요합니다. 비밀번호 대신 [개인 액세스 토큰](https://github.com/settings/tokens)을 쓰거나, PC에서 ZIP을 받아 `scp`로 옮겨도 됩니다.
-> 아직 `main`에 합쳐지지 않았다면 작업 브랜치를 받으세요: `git clone -b claude/quirky-cray-102c2i https://github.com/youngjunjung/kakaobot.git`
+> 아직 `main`에 합쳐지지 않았다면 작업 브랜치를 받으세요: `git clone -b claude/quirky-cray-102c2i https://github.com/youngjunjung/kakaobot.git /opt/kakaobot`
 
 **봇 설정 (`server/.env`)**
 
@@ -156,7 +165,7 @@ nano server/.env        # BOT_SHARED_SECRET= 뒤에 붙여넣기, 필요하면 A
 chmod 600 server/.env
 ```
 
-**내부망 공개 설정 (저장소 루트의 `.env`)**
+**내부망 공개 설정 (`/opt/kakaobot/.env`)**
 
 기본값은 서버 자신만 접속할 수 있게 돼 있습니다. 폰에서 접속하려면 서버의 **내부망 IP**에 열어 줍니다.
 
@@ -200,7 +209,7 @@ IP가 바뀌었다면 루트 `.env`의 `BOT_BIND`와 폰의 `SERVER_URL`을 함�
 
 ### D-6. 자주 쓰는 명령
 
-| 하고 싶은 일 | 명령 (저장소 폴더에서) |
+| 하고 싶은 일 | 명령 (`cd /opt/kakaobot` 후) |
 |---|---|
 | 로그 보기 | `docker compose logs -f bot` (`Ctrl+C`로 빠져나오기) |
 | 재시작 (`.env` 수정 후) | `docker compose up -d` |
@@ -233,8 +242,10 @@ IP가 바뀌었다면 루트 `.env`의 `BOT_BIND`와 폰의 `SERVER_URL`을 함�
 
 ### C-2. 실행
 ```bash
-git clone https://github.com/youngjunjung/kakaobot.git
-cd kakaobot
+sudo mkdir -p /opt/kakaobot
+sudo chown "$USER:$USER" /opt/kakaobot
+git clone https://github.com/youngjunjung/kakaobot.git /opt/kakaobot
+cd /opt/kakaobot
 cp server/.env.example server/.env        # BOT_SHARED_SECRET 채우기
 chmod 600 server/.env
 echo "BOT_DOMAIN=bot.내도메인.com" > .env  # 저장소 루트의 .env (Caddy용)
