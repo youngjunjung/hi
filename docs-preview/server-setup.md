@@ -21,11 +21,13 @@ A/B/D는 폰과 PC가 **같은 공유기**에 있어야 합니다. 폰을 밖에
 2. 32자 이상의 무작위 문자열을 만들어 `BOT_SHARED_SECRET=` 뒤에 붙입니다.
    - 파이썬이 설치돼 있다면: `python -c "import secrets; print(secrets.token_urlsafe(32))"` (맥·리눅스는 `python3`)
 3. **같은 값**을 폰의 `bot.js`에 있는 `SHARED_SECRET`에 넣습니다.
-4. (선택) 봇이 답할 방을 정하려면 `ALLOWED_ROOMS=길드방,테스트방`처럼 봇 폰에 보이는 방 이름을 쉼표로 적습니다. 비워 두면 모든 방에 답합니다.
+4. (선택) 봇이 답할 방을 정하려면 방 ID를 `ALLOWED_ROOM_IDS=18234567890123456,18234567890999999`처럼 쉼표로 적습니다. 방 ID는 그 방에서 `/방정보`를 보내 확인합니다(폰이 API2 `bot.js`일 때). 비워 두면 모든 방에 답합니다.
+   - 방 이름으로 거르는 `ALLOWED_ROOMS=길드방,테스트방`도 있지만, 봇 계정이 들어간 다른 방 이름을 똑같이 바꾸면 통과되므로 방 ID를 권장합니다. `ALLOWED_ROOM_IDS`에 값이 있으면 `ALLOWED_ROOMS`는 무시됩니다.
 
 ```
 BOT_SHARED_SECRET=여기에_만든_값
 ALLOWED_ROOMS=
+ALLOWED_ROOM_IDS=
 ```
 
 > `.env`는 비밀번호와 같습니다. 깃에 올리지 말고(`.gitignore`에 들어 있음) 채팅이나 메신저로 보내지 마세요.
@@ -276,10 +278,10 @@ curl https://bot.내도메인.com/healthz       # {"ok":true} 이면 성공
 | 메신저봇R 로그에 `403` | 폰과 서버의 비밀값이 다름. 앞뒤 공백도 확인 |
 | 메신저봇R 로그에 `503` | 서버 비밀값 누락·32자 미만 |
 | 어제는 됐는데 오늘 안 됨 | PC 절전, PC IP 변경(A-4 IP 고정), 서버 창이 닫힘 |
-| 특정 방만 답이 없음 | `ALLOWED_ROOMS`의 방 이름이 봇 폰에 보이는 이름과 다름 |
+| 특정 방만 답이 없음 | `ALLOWED_ROOM_IDS`에 그 방 ID가 없음(`/방정보`로 확인). 이름으로 거를 땐 `ALLOWED_ROOMS`의 방 이름이 봇 폰에 보이는 이름과 다름 |
 | `run-windows.bat`이 바로 닫힘 | `server\.env`가 없음, 또는 파이썬 미설치·PATH 미등록 |
 
-`.env`를 바꾼 뒤에는 서버를 껐다 켜야 적용됩니다.
+`.env`를 바꾼 뒤에는 서버를 껐다 켜야 적용됩니다. 도커는 `docker compose restart`로는 `.env`를 다시 읽지 않으니 `docker compose up -d --force-recreate`를 씁니다.
 
 ---
 
