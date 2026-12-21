@@ -28,14 +28,14 @@
 ### 이미 한 조치
 - `messengerbot/bot.js`를 커밋했다:
   - 모든 메시지를 읽음 처리(`msg.markAsRead`)해서 알림에 예전 메시지가 쌓이지 않게 한다.
-  - `LOG_ROOM_INFO`일 때 `내용=… / 보낸 사람=… / hash=…` 줄과 msg·author 값 전체를 로그에 남긴다.
+  - `LOG_ROOM_INFO`일 때 명령어마다 로그 한 줄: `내용=… / 보낸 사람=… / hash=… / 방=… / roomId=… || 기타 msg: … || 기타 author: …`.
 - 2026-12-21 저녁에 폰에 넣었다.
 - `docs/android-setup.md` 문제 해결 표에 항목을 추가했다.
 
 ### 폰이 돌아오면 할 일
 1. ~~새 `bot.js`를 폰에 넣는다.~~ (완료)
 2. (완료, 위 확인 결과) 서버에서 `cd /opt/kakaobot && docker compose exec bot cat /app/state/futsal.json`을 실행한다. `nicknames`에 저장된 해시와 `log`의 `"status": "nickname"` 줄을 `!내정보` 값과 비교한다.
-3. 다시 꼬이면 그 순간의 로그 줄(`내용=… / 보낸 사람=… / hash=…`, `msg 값:`, `author 값:`)을 확보한다.
+3. 다시 꼬이면 그 순간의 로그 줄(`내용=…`로 시작하는 한 줄 전체)을 확보한다.
 4. 잘못 저장된 기록을 고칠 관리자용 `!닉네임삭제 이름`을 만들지 정한다.
 5. 원인이 풀리기 전에는 그 방에서 받은 해시를 관리자로 등록하지 않는다.
 
