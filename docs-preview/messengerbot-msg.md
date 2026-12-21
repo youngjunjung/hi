@@ -5,7 +5,7 @@
 | 항목 | 타입 | 뜻 | 지금 쓰는지 / 활용 후보 |
 |---|---|---|---|
 | `msg.content` | string | 메시지 내용 | 사용 중 |
-| `msg.room` | string | 방 이름 (1:1 방은 상대 이름) | 사용 중 |
+| `msg.room` | string | 방 이름 (1:1 방은 상대 이름). 카톡 26.7.0부터 단톡방은 보낸 사람 이름으로 들어와서 `bot.js`의 방 이름 보정 코드가 고침 | 사용 중 (표시용) |
 | `msg.channelId` | bigint | 방 고유 ID | 사용 중 (`ALLOWED_ROOM_IDS`). `bot.js`가 문자열로 바꿔 보냄 |
 | `msg.isGroupChat` | boolean | 단체방 여부 | 서버로 보냄 |
 | `msg.isMultiChat` | boolean | 다중 채팅 여부 (오픈채팅 등으로 추정, 확인 전) | 후보: 방 종류 구분 |
