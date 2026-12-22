@@ -222,6 +222,7 @@ IP가 바뀌었다면 루트 `.env`의 `BOT_BIND`와 폰의 `SERVER_URL`을 함�
 | 멈추기 | `docker compose down` |
 | 상태 확인 | `docker compose ps` |
 | 오래된 이미지 정리 | `docker image prune` |
+| 시험 채팅 화면 켜기 ([시험 채팅 화면](simulator.md)) | `docker compose --profile sim up -d --build` → `http://서버IP:8002/sim` |
 
 ### D-7. 문제 해결 (Docker)
 
