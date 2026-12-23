@@ -21,17 +21,17 @@ A/B/D는 폰과 PC가 **같은 공유기**에 있어야 합니다. 폰을 밖에
 2. 32자 이상의 무작위 문자열을 만들어 `BOT_SHARED_SECRET=` 뒤에 붙입니다.
    - 파이썬이 설치돼 있다면: `python -c "import secrets; print(secrets.token_urlsafe(32))"` (맥·리눅스는 `python3`)
 3. **같은 값**을 폰의 `bot.js`에 있는 `SHARED_SECRET`에 넣습니다.
-4. (선택) 봇이 답할 방을 정하려면 방 ID를 `ALLOWED_ROOM_IDS=18234567890123456,18234567890999999`처럼 쉼표로 적습니다. 방 ID는 그 방에서 `!방정보`를 보내 확인합니다(폰이 API2 `bot.js`일 때). 비워 두면 모든 방에 답합니다.
-   - 방 이름으로 거르는 `ALLOWED_ROOMS=길드방,테스트방`도 있지만, 봇 계정이 들어간 다른 방 이름을 똑같이 바꾸면 통과되므로 방 ID를 권장합니다. `ALLOWED_ROOM_IDS`에 값이 있으면 `ALLOWED_ROOMS`는 무시됩니다.
+4. 시스템관리자(나)의 ID를 `SYSTEM_ADMIN_IDS=`에 적습니다. 봇이 있는 아무 방에서 `!내정보`를 보내면 내 ID를 답합니다(등록 전 방에서도 답함). 하나만 적으면 되고, 다른 방은 카톡에서 `!연결코드` → `!연결 코드`로 이어 붙입니다.
+   - `ALLOWED_ROOM_IDS`, `ALLOWED_ROOMS`는 보통 비워 둡니다. 봇이 답할 방은 카톡에서 `!방등록`으로 정합니다.
 
 ```
 BOT_SHARED_SECRET=여기에_만든_값
+SYSTEM_ADMIN_IDS=
 ALLOWED_ROOMS=
 ALLOWED_ROOM_IDS=
-ADMIN_SENDER_IDS=
 ```
 
-5. (선택) `!핑`, `!방정보`를 나만 쓰게 하려면 `ADMIN_SENDER_IDS`에 내 보낸 사람 ID를 적습니다. 각 방에서 `!내정보`를 보내면 내 ID를 답합니다. 같은 사람도 방마다 값이 다른데, `.env`에는 첫 관리자 하나만 적고 다른 방은 카톡에서 `!관리자추가 ID`로 넣으면 됩니다(재시작 불필요, 도커 `bot_state` 볼륨에 저장). 자세한 방법은 [안드로이드 폰 셋업 가이드](android-setup.md)의 "`!핑`, `!방정보`를 나만 쓰게 하기"를 보세요.
+5. 서버를 띄운 뒤 쓸 방마다 `!방등록 이름` → `!그룹켜기 마비노기`처럼 기능을 켭니다. 방관리자 지정과 전체 명령은 [방별 기능과 권한 관리](rooms-and-permissions.md)를 보세요.
 
 > `.env`는 비밀번호와 같습니다. 깃에 올리지 말고(`.gitignore`에 들어 있음) 채팅이나 메신저로 보내지 마세요.
 
@@ -218,11 +218,13 @@ IP가 바뀌었다면 루트 `.env`의 `BOT_BIND`와 폰의 `SERVER_URL`을 함�
 |---|---|
 | 로그 보기 | `docker compose logs -f bot` (`Ctrl+C`로 빠져나오기) |
 | 재시작 (`.env` 수정 후) | `docker compose up -d` |
-| 코드 업데이트 반영 | `git pull && docker compose up -d --build` |
+| 코드 업데이트 반영 | `git pull && docker compose up -d --build` (시험 화면도 쓰면 `docker compose --profile sim up -d --build`: 운영 봇과 시험용 서버를 함께 새로 빌드) |
 | 멈추기 | `docker compose down` |
 | 상태 확인 | `docker compose ps` |
 | 오래된 이미지 정리 | `docker image prune` |
 | 풋살 기록 백업 후 비우기 | `docker compose cp bot:/app/state/futsal.json ./futsal-backup-$(date +%F).json && docker compose exec bot rm /app/state/futsal.json` |
+| 방 설정 백업 | `docker compose cp bot:/app/state/rooms.json ./rooms-backup-$(date +%F).json` |
+| 방 알림 백업 | `docker compose cp bot:/app/state/alarms.json ./alarms-backup-$(date +%F).json` |
 | 시험 채팅 화면 켜기 ([시험 채팅 화면](simulator.md)) | `docker compose --profile sim up -d --build` → `http://서버IP:8002/sim` |
 
 ### D-7. 문제 해결 (Docker)
@@ -283,7 +285,7 @@ curl https://bot.내도메인.com/healthz       # {"ok":true} 이면 성공
 | 메신저봇R 로그에 `403` | 폰과 서버의 비밀값이 다름. 앞뒤 공백도 확인 |
 | 메신저봇R 로그에 `503` | 서버 비밀값 누락·32자 미만 |
 | 어제는 됐는데 오늘 안 됨 | PC 절전, PC IP 변경(A-4 IP 고정), 서버 창이 닫힘 |
-| 특정 방만 답이 없음 | `ALLOWED_ROOM_IDS`에 그 방 ID가 없음(`!방정보`로 확인). 이름으로 거를 땐 `ALLOWED_ROOMS`의 방 이름이 봇 폰에 보이는 이름과 다름 |
+| 특정 방만 답이 없음 | 그 방이 등록 안 됐거나 그룹이 꺼짐(시스템관리자가 그 방에서 `!방설정`). 또는 `ALLOWED_ROOM_IDS`에 그 방 ID가 없음(`!방정보`로 확인). 이름으로 거를 땐 `ALLOWED_ROOMS`의 방 이름이 봇 폰에 보이는 이름과 다름 |
 | `run-windows.bat`이 바로 닫힘 | `server\.env`가 없음, 또는 파이썬 미설치·PATH 미등록 |
 
 `.env`를 바꾼 뒤에는 서버를 껐다 켜야 적용됩니다. 도커는 `docker compose restart`로는 `.env`를 다시 읽지 않으니 `docker compose up -d --force-recreate`를 씁니다.
