@@ -82,7 +82,7 @@ sequenceDiagram
 | 권한 | USER (누구나). 방에서 마비노기 그룹이 켜져 있어야 응답합니다 (`can_use`). |
 | 처리 함수 | `arcane_route(args, message)` → `_market_call(arcane.reply, args)` |
 | 시세 클라이언트 | `market_client()`: 처음 호출 때 `mobilife.Client()`를 한 번 만들어 재사용합니다 (3분 캐시 공유). |
-| 시세 오류 | `MobilifeError`는 `_market_call`이 잡아서 `오류 문구 + "\n시세 사이트: https://erinn.kr/market"`으로 답합니다. |
+| 시세 오류 | `MobilifeError`는 `_market_call`이 잡아서 오류 문구만 답합니다 (시세 사이트 줄은 붙이지 않음, 사용자 결정 2026-12-26). |
 | 도움말 | `▪ 계산` 칸에 `!마저루트 신발 280 (가장 싼 감정 순서)`, `!마저루트 반지 420/438 (반지는 두 개 값)` |
 | `#번호` | USER 명령이라 시스템관리자만 `!마저루트 신발 280 #4`로 다른 방 설정을 기준으로 실행할 수 있습니다. 다른 사람이 쓴 `#4`는 그냥 낱말이라 `모르는 말: #4`가 됩니다. |
 
@@ -347,8 +347,8 @@ flowchart TD
 | 반지 아닌 부위 숫자 0개·3개 이상 | USAGE | parse |
 | 반지 숫자 0개·4개 이상, 쌍 뒤 숫자 2개 이상 | RING_HELP | parse |
 | 반지 쌍이 숫자 뒤에 옴 (`반지 700 420/438`) | `모르는 말: 420/438` + USAGE | parse |
-| 시세 API 키 없음·오류·한도 초과·연결 실패 | `MobilifeError` 문구 + `시세 사이트: https://erinn.kr/market` | mobilife → _market_call |
-| 4종 시세를 3.5초(REPLY_BUDGET) 안에 다 못 받음 | `시세 응답이 늦어서 이번엔 계산하지 못했어. 잠깐 뒤 다시 물어보면 나와.` + 시세 사이트 줄. 못 받은 조회는 계속 돌아 캐시(3분)를 채우므로 바로 다시 물으면 보통 나옴 | fetch_prices → _market_call |
+| 시세 API 키 없음·오류·한도 초과·연결 실패 | `MobilifeError` 문구 | mobilife → _market_call |
+| 4종 시세를 4.3초(REPLY_BUDGET) 안에 다 못 받음 | `시세 응답이 늦어서 이번엔 계산하지 못했어. 잠깐 뒤 다시 물어보면 나와.` 못 받은 조회는 계속 돌아 캐시(3분)를 채우므로 바로 다시 물으면 보통 나옴 | fetch_prices → _market_call |
 | 4종 모두 살 수 있는 품목 없음 | `마도저항 장비 시세를 찾지 못했어. 잠시 후 다시 시도해줘.` | reply |
 | 목표 > 혹한 천장 | `{부위} 최대는 {cap}이야. (혹한 천장)` | render |
 | 지금 값 ≥ 혹한 천장 (목표 없음) | `{부위} {값}: 이미 천장({cap})이라 더 오르지 않아.` | render |
@@ -424,7 +424,7 @@ RING_HELP 원문
 
 - 서버 로그(`docker compose logs bot`)에 남는 것 (2026-12-26부터):
   - `시세 API 느림: … (N초)`: 1.5초보다 오래 걸린 API 호출
-  - `시세 응답을 제한 시간 안에 다 못 받음: [...]`: 3.5초 안에 못 받은 검색어
+  - `시세 응답을 제한 시간 안에 다 못 받음: [...]`: 4.3초 안에 못 받은 검색어
   - `시세 API 연결 실패` · `시세 API HTTP 429` 등: 실패 원인
 - 응답 시간 점검: `docker compose exec bot python -m bot.mabinogi.latency_check`
   - DNS 시간과 주소(IPv4/IPv6), 검색 4개를 하나씩 · 동시에 받는 시간을 보여 줍니다. API 키는 출력하지 않습니다.
